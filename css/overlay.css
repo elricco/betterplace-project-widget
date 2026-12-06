@@ -1,0 +1,128 @@
+/*
+ * Overlay-Layout. Optik angelehnt an das betterplace-Projekt-Widget
+ * (https://github.com/betterplace/betterplace-widget): weiße Karte mit
+ * 8px-Radius und dezentem Schatten, zentrierter fetter Titel, darunter der Wert.
+ */
+
+:root {
+  /* Überschreibbar per URL-Parameter (textColor, fontSize) */
+  --overlay-font-size: clamp(12px, min(6vw, 18vh), 72px);
+  --overlay-text: var(--card-text);
+  --overlay-amount: var(--card-amount);
+  --overlay-label: var(--card-label);
+
+  --card-bg: rgb(255 255 255 / 0.94);
+  --card-text: var(--bp-color-text);
+  --card-amount: var(--bp-color-link);
+  --card-label: var(--bp-color-text-light);
+  --card-shadow: var(--bp-shadow-sm);
+}
+
+:root[data-theme="dark"] {
+  --card-bg: rgb(40 40 40 / 0.86);
+  --card-text: var(--bp-color-surface);
+  --card-amount: var(--bp-color-brand);
+  --card-label: rgb(255 255 255 / 0.75);
+  --card-shadow: var(--bp-shadow-sm);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--bp-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.overlay {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Platz für den Schatten der Karte */
+  padding: max(4px, calc(var(--overlay-font-size) * 0.35));
+  font-size: var(--overlay-font-size);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+:root[data-align="left"] .overlay  { justify-content: flex-start; }
+:root[data-align="right"] .overlay { justify-content: flex-end; }
+
+.card {
+  max-width: 100%;
+  padding: 0.5em 0.9em 0.55em;
+  border-radius: var(--bp-radius-xs);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--overlay-text);
+  text-align: center;
+}
+
+:root[data-align="left"] .card  { text-align: left; }
+:root[data-align="right"] .card { text-align: right; }
+
+.title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: var(--bp-font-weight-bold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.amount {
+  margin: 0.15em 0 0;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.amount-value {
+  display: inline-block;
+  font-size: 1.6em;
+  font-weight: var(--bp-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--overlay-amount);
+  transform-origin: center;
+}
+
+.amount-label {
+  font-size: 0.8em;
+  color: var(--overlay-label);
+  margin-inline-start: 0.25em;
+}
+
+/* Dezente Hervorhebung bei neuem Stand */
+.is-updated .amount-value {
+  animation: bump 1200ms ease-out;
+}
+
+@keyframes bump {
+  0%   { transform: scale(1); }
+  20%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-updated .amount-value {
+    animation: none;
+  }
+}

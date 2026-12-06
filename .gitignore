@@ -1,0 +1,23 @@
+# Lokale Claude-Code-Einstellungen
+.claude/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editoren / IDEs
+.idea/
+.vscode/
+*.swp
+*~
+
+# Node (aktuell keine Abhängigkeiten, nur für den Fall)
+node_modules/
+npm-debug.log*
+
+# Logs, lokale Umgebung, Tests
+*.log
+.env
+.env.*
+coverage/

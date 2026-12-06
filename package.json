@@ -1,0 +1,12 @@
+{
+  "name": "betterplace-project-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stream-Overlay (OBS-Browserquelle), das den Spendenstand eines betterplace.org-Projekts anzeigt. Inoffiziell.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}

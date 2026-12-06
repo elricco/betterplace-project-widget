@@ -1,0 +1,55 @@
+/*
+ * Design-Tokens, übernommen aus dem betterplace Design System
+ *   Repo:   https://github.com/betterplace/betterplace-design-system
+ *   Datei:  config/tokens.json
+ *   Commit: 08bd8115bae1e6d1a56cfec2b43e5d6b81f258ab (2023-03-22)
+ *   Lizenz: Apache License 2.0, siehe LICENSES/betterplace-design-system-APACHE-2.0.txt
+ *
+ * Änderungen: Nur eine Auswahl der Werte übernommen, von JSON in
+ * CSS-Custom-Properties übertragen, Pixelwerte mit Einheit versehen.
+ * Der Token-Pfad steht jeweils im Kommentar.
+ */
+
+:root {
+  /* Farben */
+  --bp-color-text: #282828;        /* org/color/text        → global/color/gray-900 */
+  --bp-color-text-light: #636363;  /* org/color/text-light  → global/color/gray-700 */
+  --bp-color-text-mute: #919191;   /* org/color/text-mute   → global/color/gray-500 */
+  --bp-color-border: #cccccc;      /* org/color/border      → global/color/gray-300 */
+  --bp-color-bg: #eeeeee;          /* org/color/bg          → global/color/gray-200 */
+  --bp-color-bg-light: #f8f8f8;    /* org/color/bg-light    → global/color/gray-100 */
+  --bp-color-surface: #ffffff;     /* org/color/surface     → global/color/white */
+  --bp-color-brand: #9ecb0a;       /* org/color/brand       → global/color/green-500 */
+  --bp-color-brand-dark: #85ac1c;  /* global/color/green-600 */
+  --bp-color-link: #357c00;        /* org/color/link        → global/color/green-800 */
+  --bp-color-success-bg: #f5fccc;  /* org/color/bg-success  → global/color/green-100 */
+  --bp-color-error-bg: #ffc4c4;    /* org/color/error-bg    → global/color/red-200 */
+  --bp-color-text-error: #d32b43;  /* org/color/text-error  → global/color/red-700 */
+  --bp-color-warning-bg: #fff4d2;  /* org/color/warning-bg  → global/color/yellow-100 */
+
+  /* Abstände */
+  --bp-spacing-2xs: 4px;   /* global/spacing/2xs */
+  --bp-spacing-xs: 8px;    /* global/spacing/xs */
+  --bp-spacing-sm: 12px;   /* global/spacing/sm */
+  --bp-spacing-md: 16px;   /* global/spacing/md */
+  --bp-spacing-xl: 24px;   /* global/spacing/xl */
+  --bp-spacing-3xl: 32px;  /* global/spacing/3xl */
+
+  /* Radien */
+  --bp-radius-2xs: 4px;    /* global/borderRadius/2xs */
+  --bp-radius-xs: 8px;     /* global/borderRadius/xs */
+
+  /* Schatten */
+  --bp-shadow-xs: 0 2px 4px 1px #00000029;   /* global/boxShadow/xs */
+  --bp-shadow-sm: 0 4px 12px 1px #00000029;  /* global/boxShadow/sm */
+
+  /* Typografie */
+  --bp-font-family: "Fira Sans", system-ui, sans-serif;  /* global/fontFamilies/fira-sans */
+  --bp-font-weight-regular: 400;  /* global/fontWeights/regular */
+  --bp-font-weight-bold: 700;     /* global/fontWeights/bold */
+  --bp-font-size-xs: 14px;        /* global/fontSize/xs */
+  --bp-font-size-md: 16px;        /* global/fontSize/md */
+  --bp-font-size-lg: 20px;        /* global/fontSize/lg */
+  --bp-font-size-xl: 24px;        /* global/fontSize/xl */
+  --bp-font-size-2xl: 32px;       /* global/fontSize/2xl */
+}

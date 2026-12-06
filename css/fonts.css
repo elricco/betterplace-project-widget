@@ -1,0 +1,21 @@
+/*
+ * Fira Sans, Regular (400) und Bold (700), Subset "latin".
+ * Dateien aus dem npm-Paket @fontsource/fira-sans 5.3.0, selbst gehostet.
+ * Lizenz: SIL Open Font License 1.1, siehe LICENSES/FiraSans-OFL-1.1.txt
+ */
+
+@font-face {
+  font-family: "Fira Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/fira-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fira Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/fira-sans-latin-700-normal.woff2") format("woff2");
+}

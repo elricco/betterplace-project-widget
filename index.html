@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Spendenstand-Overlay für betterplace.org-Projekte</title>
+  <meta name="description" content="Stream-Overlay für OBS, das den Spendenstand eines betterplace.org-Projekts anzeigt. Inoffizielles Tool.">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <script type="module" src="js/settings.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="wrap">
+      <h1>Spendenstand-Overlay</h1>
+      <p class="lead">Zeigt Titel und Spendenstand eines betterplace.org-Projekts als Browserquelle in OBS, Streamlabs oder StreamElements. Du brauchst nur die Projekt-ID.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Wird nur beim Öffnen per file:// angezeigt (ES-Module laufen dort nicht) -->
+    <div class="notice notice-warning" id="file-hint" hidden>
+      <strong>Diese Seite wurde direkt als Datei geöffnet.</strong>
+      Browser blockieren dabei JavaScript-Module, deshalb funktioniert hier nichts.
+      Starte im Projektordner einen Mini-Server und öffne dann
+      <a href="http://localhost:8000/">http://localhost:8000/</a>:
+      <pre><code>python3 -m http.server 8000</code></pre>
+    </div>
+    <script>
+      if (location.protocol === 'file:') document.getElementById('file-hint').hidden = false;
+    </script>
+
+    <section class="panel" aria-labelledby="step-project">
+      <h2 id="step-project"><span class="step">1</span> Projekt wählen</h2>
+      <form id="project-form" autocomplete="off" novalidate>
+        <label for="project-input">Projekt-ID oder Link zur Projektseite</label>
+        <div class="input-row">
+          <input id="project-input" name="project" type="text" inputmode="url" spellcheck="false"
+                 placeholder="z. B. 187908 oder https://www.betterplace.org/de/projects/187908-…"
+                 aria-describedby="project-status">
+          <button type="submit" class="button">Laden</button>
+        </div>
+      </form>
+      <div id="project-status" class="status" role="status" aria-live="polite"></div>
+      <dl id="project-info" class="project-info" hidden>
+        <dt>Titel</dt><dd data-field="title"></dd>
+        <dt>Träger</dt><dd data-field="carrier"></dd>
+        <dt>Spendenstand</dt><dd data-field="amount"></dd>
+        <dt>Projektseite</dt><dd><a data-field="link" target="_blank" rel="noopener noreferrer"></a></dd>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="step-look">
+      <h2 id="step-look"><span class="step">2</span> Aussehen</h2>
+      <div class="options">
+        <label>Farbschema
+          <select id="opt-theme">
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+          </select>
+        </label>
+        <label>Ausrichtung
+          <select id="opt-align">
+            <option value="center">Mittig</option>
+            <option value="left">Links</option>
+            <option value="right">Rechts</option>
+          </select>
+        </label>
+        <label>Aktualisierung
+          <select id="opt-interval">
+            <option value="15">alle 15 s</option>
+            <option value="30" selected>alle 30 s</option>
+            <option value="60">jede Minute</option>
+            <option value="120">alle 2 min</option>
+          </select>
+        </label>
+        <label>Schriftgröße (px)
+          <input id="opt-font-size" type="number" min="8" max="200" step="1" placeholder="automatisch">
+        </label>
+        <label class="color-option">Textfarbe
+          <span class="color-row">
+            <input id="opt-color-enabled" type="checkbox" aria-label="Eigene Textfarbe verwenden">
+            <input id="opt-color" type="color" value="#ffffff" disabled aria-label="Textfarbe">
+            <span class="color-hint">eigene Farbe</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="step-preview">
+      <h2 id="step-preview"><span class="step">3</span> Vorschau</h2>
+      <p class="hint">Das Karomuster zeigt den transparenten Hintergrund. In OBS liegt das Overlay direkt über deinem Bild.</p>
+      <div class="preview" id="preview">
+        <iframe id="preview-frame" title="Vorschau des Overlays" src="about:blank"></iframe>
+      </div>
+      <label class="inline-check"><input type="checkbox" id="opt-demo"> Demo-Modus (Beispieldaten, zählt automatisch hoch)</label>
+    </section>
+
+    <section class="panel" aria-labelledby="step-obs">
+      <h2 id="step-obs"><span class="step">4</span> In OBS einbinden</h2>
+      <label for="overlay-url">Overlay-URL</label>
+      <div class="input-row">
+        <input id="overlay-url" type="text" readonly spellcheck="false">
+        <button type="button" class="button" id="copy-button">Kopieren</button>
+      </div>
+      <div id="copy-status" class="status" role="status" aria-live="polite"></div>
+      <div id="local-hint" class="notice" hidden>
+        Diese Seite läuft lokal. Die URL funktioniert in OBS nur, solange der Mini-Server läuft.
+      </div>
+      <ol class="howto">
+        <li>In OBS bei <em>Quellen</em> auf <strong>+</strong> klicken und <strong>Browser</strong> wählen.</li>
+        <li>Die kopierte URL bei <em>URL</em> einfügen. „Lokale Datei“ nicht anhaken.</li>
+        <li>Breite <strong>600</strong> und Höhe <strong>180</strong> eintragen (empfohlen). Das Overlay passt sich jeder Größe an.</li>
+        <li>Das Feld „Benutzerdefiniertes CSS“ kann leer bleiben, der Hintergrund ist schon transparent.</li>
+      </ol>
+      <p class="hint">Streamlabs und StreamElements: Quelle bzw. Widget vom Typ „Browserquelle“/„Website“ anlegen und dieselbe URL einfügen.</p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="wrap">
+      <p>Inoffizielles Tool, nicht von betterplace.org betrieben.</p>
+      <p class="small">Daten über die öffentliche betterplace-API (v4, deprecated). Es werden keine Spenderdaten abgefragt und keine Daten an Dritte gesendet.</p>
+    </div>
+  </footer>
+</body>
+</html>
