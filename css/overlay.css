@@ -6,7 +6,7 @@
 
 :root {
   /* Überschreibbar per URL-Parameter (textColor, fontSize) */
-  --overlay-font-size: clamp(12px, min(6vw, 18vh), 72px);
+  --overlay-font-size: clamp(10px, min(6vw, 14vh), 72px);
   --overlay-text: var(--card-text);
   --overlay-amount: var(--card-amount);
   --overlay-label: var(--card-label);
@@ -87,6 +87,21 @@ body {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+}
+
+.carrier {
+  margin: 0.1em 0 0;
+  font-size: 0.7em;
+  font-weight: var(--bp-font-weight-regular);
+  line-height: 1.25;
+  color: var(--overlay-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carrier[hidden] {
+  display: none;
 }
 
 .amount {

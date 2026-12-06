@@ -1,13 +1,13 @@
 # Spendenstand-Overlay für betterplace.org-Projekte
 
-Ein kleines Overlay für Livestreams. Es zeigt **Titel und aktuellen Spendenstand eines betterplace.org-Projekts** und wird als **Browserquelle in OBS, Streamlabs oder StreamElements** eingebunden. Der Stand aktualisiert sich von selbst.
+Ein kleines Overlay für Livestreams. Es zeigt **Titel, Träger und aktuellen Spendenstand eines betterplace.org-Projekts** und wird als **Browserquelle in OBS, Streamlabs oder StreamElements** eingebunden. Der Stand aktualisiert sich von selbst.
 
 Dafür brauchst du nur die **Projekt-ID**. Login, eigene Spendenaktion oder Admin-Zugang zum Projekt sind nicht nötig.
 
 > **Inoffizielles Tool, nicht von betterplace.org betrieben.**
 > Es nutzt die öffentliche betterplace-API v4. Diese ist **deprecated**: Sie ist weiterhin erreichbar, kann sich aber ohne Ankündigung ändern.
 
-![Overlay im hellen Farbschema: „Schenke Bremer Kindern Schutz!“, darunter „117,00 € gesammelt“](docs/overlay-light.png)
+![Overlay im hellen Farbschema: „Schenke Bremer Kindern Schutz!“, darunter „Der Kinderschutzbund LV Bremen e. V.“ und „117,00 € gesammelt“](docs/overlay-light.png)
 
 ![Dasselbe Overlay mit theme=dark](docs/overlay-dark.png)
 
@@ -72,7 +72,7 @@ Beispiel: `overlay.html?project=187908&theme=dark&align=left`
 | `demo`      | nein    | `true` | aus | Beispieldaten ohne API-Abruf. Der Betrag zählt alle 4 s hoch, gut zum Testen von Layout und Animation. |
 | `theme`     | nein    | `light`, `dark` | `light` | Helle oder dunkle halbtransparente Karte |
 | `align`     | nein    | `left`, `center`, `right` | `center` | Ausrichtung von Karte und Text |
-| `textColor` | nein    | Hex ohne `#` (z. B. `ffcc00`), Farbname (`white`) oder `rgb(…)` | – | Eigene Textfarbe für Titel und Betrag |
+| `textColor` | nein    | Hex ohne `#` (z. B. `ffcc00`), Farbname (`white`) oder `rgb(…)` | – | Eigene Textfarbe für Titel, Träger und Betrag |
 | `fontSize`  | nein    | Pixel, 8 bis 200 | automatisch | Größe des Titels, der Betrag wird 1,6-mal so groß. Ohne Angabe skaliert die Schrift mit der Größe der Browserquelle. |
 
 ### Verhalten

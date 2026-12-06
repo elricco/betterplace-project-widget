@@ -15,6 +15,7 @@ const params = parseOverlayParams(location.search);
 const root = document.documentElement;
 const overlay = document.querySelector('.overlay');
 const titleEl = overlay.querySelector('.title');
+const carrierEl = overlay.querySelector('.carrier');
 const amountEl = overlay.querySelector('.amount-value');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,8 +47,12 @@ function applyAppearance({ theme, align, textColor, fontSize }) {
   if (fontSize) root.style.setProperty('--overlay-font-size', `${fontSize}px`);
 }
 
-function render({ title, amountCents }) {
+function render({ title, carrier, amountCents }) {
   if (titleEl.textContent !== title) titleEl.textContent = title;
+  // Träger kann in der API null sein, dann Zeile ausblenden
+  const carrierText = carrier ?? '';
+  if (carrierEl.textContent !== carrierText) carrierEl.textContent = carrierText;
+  carrierEl.hidden = carrierText === '';
 
   if (shownCents === null) {
     // Erster Stand: ohne Animation anzeigen
@@ -111,10 +116,10 @@ async function poll(id, interval) {
 
 function startDemo() {
   console.info(`${LOG} Demo-Modus: Beispieldaten, kein API-Abruf.`);
-  let cents = 11700;
-  render({ title: 'Beispielprojekt: Schenke Kindern Schutz!', amountCents: cents });
+  const demo = { title: 'Beispielprojekt: Schenke Kindern Schutz!', carrier: 'Beispielverein e. V.', amountCents: 11700 };
+  render(demo);
   setInterval(() => {
-    cents += (1 + Math.floor(Math.random() * 10)) * 500; // 5 € bis 50 €
-    render({ title: titleEl.textContent, amountCents: cents });
+    demo.amountCents += (1 + Math.floor(Math.random() * 10)) * 500; // 5 € bis 50 €
+    render(demo);
   }, DEMO_STEP_MS);
 }
