@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseProjectId, parseInterval, parseFontSize, parseColor,
-  parseCommand, parseOverlayParams, buildOverlayQuery,
+  parseCommand, parseAlertDuration, parseSoundUrl, parseSound, parseVolume,
+  parseOverlayParams, buildOverlayQuery,
   INTERVAL_DEFAULT, INTERVAL_MIN, INTERVAL_MAX,
 } from '../js/params.js';
 
@@ -73,6 +74,7 @@ test('parseOverlayParams: Defaults und Grenzwerte', () => {
   assert.deepEqual(parseOverlayParams('?project=187908'), {
     projectId: 187908, interval: 30, demo: false,
     textColor: null, fontSize: null, align: 'center', theme: 'light', command: null,
+    alert: true, alertDuration: 6, sound: null, volume: 50, muted: false,
   });
   const p = parseOverlayParams('project=https%3A%2F%2Fwww.betterplace.org%2Fde%2Fprojects%2F187908-x&interval=5&demo=true&align=right&theme=dark&textColor=ffcc00&fontSize=40');
   assert.equal(p.projectId, 187908);
@@ -115,4 +117,68 @@ test('Chat-Befehl in URL hin und zurück', () => {
   assert.equal(q, 'project=187908&command=%21spenden');
   assert.equal(parseOverlayParams(q).command, '!spenden');
   assert.equal(buildOverlayQuery({ projectId: 187908, command: '  ' }), 'project=187908');
+});
+
+test('Alert: an per Default, nur ausdrücklich abschaltbar', () => {
+  assert.equal(parseOverlayParams('project=1').alert, true);
+  for (const off of ['false', '0', 'no', 'nein', 'off', 'aus']) {
+    assert.equal(parseOverlayParams(`alert=${off}`).alert, false, off);
+  }
+  assert.equal(parseOverlayParams('alert=true').alert, true);
+  assert.equal(parseOverlayParams('alert=quatsch').alert, true);
+});
+
+test('parseAlertDuration: Default 6, Grenzen 2 bis 30', () => {
+  assert.equal(parseAlertDuration(null), 6);
+  assert.equal(parseAlertDuration('abc'), 6);
+  assert.equal(parseAlertDuration('10'), 10);
+  assert.equal(parseAlertDuration('1'), 2);
+  assert.equal(parseAlertDuration('100'), 30);
+});
+
+test('parseSoundUrl: nur http(s)', () => {
+  assert.equal(parseSoundUrl('https://example.org/ding.mp3'), 'https://example.org/ding.mp3');
+  assert.equal(parseSoundUrl('  http://localhost:8000/ding.ogg '), 'http://localhost:8000/ding.ogg');
+  assert.equal(parseSoundUrl('javascript:alert(1)'), null);
+  assert.equal(parseSoundUrl('data:audio/mp3;base64,AAAA'), null);
+  assert.equal(parseSoundUrl('ding.mp3'), null);
+  assert.equal(parseSoundUrl(''), null);
+  assert.equal(parseSoundUrl(null), null);
+});
+
+test('parseVolume: Default 50, Grenzen 0 bis 100', () => {
+  assert.equal(parseVolume(null), 50);
+  assert.equal(parseVolume('80'), 80);
+  assert.equal(parseVolume('0'), 0);
+  assert.equal(parseVolume('-5'), 0);
+  assert.equal(parseVolume('500'), 100);
+  assert.equal(parseVolume('laut'), 50);
+});
+
+test('buildOverlayQuery: Alert- und Sound-Parameter', () => {
+  const base = { projectId: 187908 };
+  assert.equal(buildOverlayQuery({ ...base, alert: true, alertDuration: 6 }), 'project=187908');
+  assert.equal(buildOverlayQuery({ ...base, alert: false, alertDuration: 10 }), 'project=187908&alert=false');
+  assert.equal(buildOverlayQuery({ ...base, alert: true, alertDuration: 10 }), 'project=187908&alertDuration=10');
+  // Lautstärke nur mit Sound
+  assert.equal(buildOverlayQuery({ ...base, volume: 80 }), 'project=187908');
+  const q = buildOverlayQuery({ ...base, sound: 'https://example.org/a b.mp3', volume: 80 });
+  assert.equal(q, 'project=187908&sound=https%3A%2F%2Fexample.org%2Fa%2520b.mp3&volume=80');
+  const back = parseOverlayParams(q);
+  assert.equal(back.sound, 'https://example.org/a%20b.mp3');
+  assert.equal(back.volume, 80);
+  assert.equal(buildOverlayQuery({ ...base, sound: 'javascript:x' }), 'project=187908');
+  assert.equal(buildOverlayQuery({ ...base, muted: true }), 'project=187908&muted=true');
+});
+
+test('parseSound: Standardsound oder Link', () => {
+  for (const v of ['default', 'DEFAULT', 'standard', 'true', '1', 'ja', 'on']) {
+    assert.equal(parseSound(v), 'default', v);
+  }
+  assert.equal(parseSound('https://example.org/ding.mp3'), 'https://example.org/ding.mp3');
+  assert.equal(parseSound('quatsch'), null);
+  assert.equal(parseSound(''), null);
+  assert.equal(parseSound(null), null);
+  assert.equal(parseOverlayParams('sound=default').sound, 'default');
+  assert.equal(buildOverlayQuery({ projectId: 1, sound: 'default', volume: 70 }), 'project=1&sound=default&volume=70');
 });

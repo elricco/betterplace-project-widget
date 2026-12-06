@@ -85,6 +85,7 @@ label {
 }
 
 input[type="text"],
+input[type="url"],
 input[type="number"],
 select {
   font: inherit;
@@ -114,6 +115,11 @@ a:focus-visible {
 .input-row input {
   flex: 1;
   min-width: 0;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--bp-color-link);
 }
 
 .button {
@@ -331,4 +337,55 @@ a:focus-visible {
   .lead { font-size: var(--bp-font-size-md); }
   .panel { padding: var(--bp-spacing-md); }
   .input-row { flex-direction: column; }
+}
+
+/* Alert-Abschnitt */
+.alert-toggle {
+  align-self: end;
+  min-height: 44px;
+  margin-top: 0;
+}
+
+.sound-options {
+  margin-top: var(--bp-spacing-md);
+}
+
+.button-secondary {
+  background: var(--bp-color-surface);
+  color: var(--bp-color-link);
+  box-shadow: inset 0 0 0 2px var(--bp-color-link);
+}
+
+.button-secondary:disabled {
+  background: var(--bp-color-surface);
+  box-shadow: inset 0 0 0 2px var(--bp-color-border);
+}
+
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-spacing-sm);
+  margin-top: var(--bp-spacing-sm);
+}
+
+.volume-row input[type="range"] {
+  flex: 1;
+  max-width: 280px;
+  accent-color: var(--bp-color-link);
+  min-height: 44px;
+}
+
+.volume-row output {
+  min-width: 3.5em;
+  font-weight: var(--bp-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.sound-url-label {
+  margin-top: var(--bp-spacing-sm);
+}
+
+input:disabled,
+.volume-row input:disabled + output {
+  opacity: 0.5;
 }

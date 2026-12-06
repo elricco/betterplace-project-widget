@@ -6,6 +6,7 @@ import { parseOverlayParams } from './params.js';
 import { fetchProject } from './api.js';
 import { formatCents } from './format.js';
 import { nextDelay } from './backoff.js';
+import { createAlert } from './alert.js';
 
 const LOG = '[betterplace-overlay]';
 const COUNT_DURATION_MS = 1200;
@@ -19,6 +20,16 @@ const carrierEl = overlay.querySelector('.carrier');
 const amountEl = overlay.querySelector('.amount-value');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const alert = createAlert({
+  overlay,
+  badge: overlay.querySelector('.alert-badge'),
+  visual: params.alert,
+  duration: params.alertDuration,
+  sound: params.sound,
+  volume: params.volume,
+  muted: params.muted,
+});
 
 let shownCents = null;   // aktuell angezeigter Betrag
 let animation = null;    // laufende requestAnimationFrame-ID
@@ -66,7 +77,11 @@ function render({ title, carrier, amountCents }) {
     overlay.hidden = false;
     return;
   }
-  if (amountCents !== shownCents) animateAmount(shownCents, amountCents);
+  if (amountCents !== shownCents) {
+    // Alert nur bei steigendem Stand, nicht bei Korrekturen nach unten
+    if (amountCents > shownCents) alert.trigger(amountCents - shownCents);
+    animateAmount(shownCents, amountCents);
+  }
 }
 
 function animateAmount(from, to) {
@@ -123,8 +138,10 @@ function startDemo() {
   console.info(`${LOG} Demo-Modus: Beispieldaten, kein API-Abruf.`);
   const demo = { title: 'Beispielprojekt: Schenke Kindern Schutz!', carrier: 'Beispielverein e. V.', amountCents: 11700 };
   render(demo);
+  // Abstand so wählen, dass der Alert zwischen zwei Demo-Spenden verschwindet
+  const step = params.alert ? Math.max(DEMO_STEP_MS, (params.alertDuration + 2) * 1000) : DEMO_STEP_MS;
   setInterval(() => {
     demo.amountCents += (1 + Math.floor(Math.random() * 10)) * 500; // 5 € bis 50 €
     render(demo);
-  }, DEMO_STEP_MS);
+  }, step);
 }

@@ -93,17 +93,47 @@
       </div>
     </section>
 
+    <section class="panel" aria-labelledby="step-alert">
+      <h2 id="step-alert"><span class="step">3</span> Alert bei neuen Spenden</h2>
+      <p class="hint">Steigt der Spendenstand, erscheint kurz der neu gespendete Betrag (z. B. „+25,00 €“) anstelle von „gesammelt“. Mehrere Spenden zwischen zwei Abfragen werden zusammengefasst.</p>
+      <div class="options">
+        <label class="inline-check alert-toggle"><input type="checkbox" id="opt-alert" checked> Hinweis anzeigen</label>
+        <label>Anzeigedauer
+          <select id="opt-alert-duration">
+            <option value="4">4 s</option>
+            <option value="6" selected>6 s</option>
+            <option value="10">10 s</option>
+            <option value="15">15 s</option>
+          </select>
+        </label>
+      </div>
+      <div class="sound-options">
+        <label class="inline-check"><input type="checkbox" id="opt-sound-enabled"> Sound abspielen</label>
+        <label for="opt-sound" class="sound-url-label">Eigene Sound-Datei (optional, leer lassen für den Standardsound)</label>
+        <div class="input-row">
+          <input id="opt-sound" type="url" inputmode="url" spellcheck="false" placeholder="https://…/sound.mp3" aria-describedby="sound-status" disabled>
+          <button type="button" class="button button-secondary" id="sound-test" disabled>Sound testen</button>
+        </div>
+        <label class="volume-row" for="opt-volume">Lautstärke
+          <input id="opt-volume" type="range" min="0" max="100" step="5" value="50" disabled>
+          <output id="volume-value" for="opt-volume">50 %</output>
+        </label>
+        <div id="sound-status" class="status" role="status" aria-live="polite"></div>
+        <p class="hint">Der Standardsound ist ein kurzer, leiser Zweiklang. Eine eigene Datei muss ein direkter <strong>https</strong>-Link auf eine MP3-, OGG- oder WAV-Datei sein. Die Vorschau unten bleibt stumm. In OBS „Audio über OBS steuern“ anhaken, dann lässt sich der Ton im Audio-Mixer regeln.</p>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="step-preview">
-      <h2 id="step-preview"><span class="step">3</span> Vorschau</h2>
+      <h2 id="step-preview"><span class="step">4</span> Vorschau</h2>
       <p class="hint">Das Karomuster zeigt den transparenten Hintergrund. In OBS liegt das Overlay direkt über deinem Bild.</p>
       <div class="preview" id="preview">
         <iframe id="preview-frame" title="Vorschau des Overlays" src="about:blank"></iframe>
       </div>
-      <label class="inline-check"><input type="checkbox" id="opt-demo"> Demo-Modus (Beispieldaten, zählt automatisch hoch)</label>
+      <label class="inline-check"><input type="checkbox" id="opt-demo"> Demo-Modus (Beispieldaten, zählt automatisch hoch und zeigt den Alert)</label>
     </section>
 
     <section class="panel" aria-labelledby="step-obs">
-      <h2 id="step-obs"><span class="step">4</span> In OBS einbinden</h2>
+      <h2 id="step-obs"><span class="step">5</span> In OBS einbinden</h2>
       <label for="overlay-url">Overlay-URL</label>
       <div class="input-row">
         <input id="overlay-url" type="text" readonly spellcheck="false">

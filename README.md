@@ -11,6 +11,8 @@ Dafür brauchst du nur die **Projekt-ID**. Login, eigene Spendenaktion oder Admi
 
 ![Dasselbe Overlay mit theme=dark](docs/overlay-dark.png)
 
+![Alert im Demo-Modus: anstelle von „gesammelt“ steht kurz „+50,00 €“, die Karte hat einen grünen Rand](docs/overlay-alert.png)
+
 ## Warum?
 
 Die offiziellen Stream-Widgets von betterplace ([`betterplace/streambot`](https://github.com/betterplace/streambot), archiviert) funktionieren nur für **Spendenaktionen**. Für ein **Projekt** müsste man erst eine eigene Spendenaktion anlegen, und das Widget zeigt dann nur deren Spenden. Dieses Overlay zeigt dagegen direkt den Stand des Projekts.
@@ -75,10 +77,17 @@ Beispiel: `overlay.html?project=187908&theme=dark&align=left`
 | `textColor` | nein    | Hex ohne `#` (z. B. `ffcc00`), Farbname (`white`) oder `rgb(…)` | – | Eigene Textfarbe für Titel, Träger und Betrag |
 | `command`   | nein    | Text, max. 40 Zeichen, z. B. `!spenden` (in der URL: `%21spenden`) | – | Chat-Befehl für den Spendenlink. Erscheint über dem Titel als „Spendenlink im Chat: !spenden“. Ohne Angabe entfällt die Zeile. |
 | `fontSize`  | nein    | Pixel, 8 bis 200 | automatisch | Größe des Titels, der Betrag wird 1,6-mal so groß. Ohne Angabe skaliert die Schrift mit der Größe der Browserquelle. |
+| `alert`     | nein    | `false` | an | Alert bei steigendem Stand abschalten (siehe unten) |
+| `alertDuration` | nein | Sekunden, 2 bis 30 | `6` | Wie lange der Alert sichtbar bleibt |
+| `sound`     | nein    | `default` für den eingebauten Standardsound oder ein https-Link auf eine Audiodatei (MP3, OGG, WAV), URL-kodiert | – (kein Ton) | Wird bei jedem steigenden Stand abgespielt, auch mit `alert=false` |
+| `volume`    | nein    | Prozent, 0 bis 100 | `50` | Lautstärke des Sounds |
+| `muted`     | nein    | `true` | aus | Sound unterdrücken. Nutzt die Vorschau der Einstellungsseite, im Stream nicht nötig. |
 
 ### Verhalten
 
 - **Neuer Stand:** Der Betrag zählt kurz hoch. Bei `prefers-reduced-motion` springt er ohne Animation.
+- **Alert:** Steigt der Stand, erscheint für `alertDuration` Sekunden der neu gespendete Betrag (z. B. „+25,00 €“) anstelle von „gesammelt“, und die Karte bekommt einen dezenten grünen Rand. Da die Spendenliste nicht abgefragt wird, ist nur die Differenz zwischen zwei Abfragen bekannt. Mehrere Spenden innerhalb eines Intervalls erscheinen als ein Betrag, Spendernamen gibt es nicht. Sinkt der Stand (Korrektur), gibt es keinen Alert.
+- **Sound:** Ohne `sound` bleibt das Overlay stumm. `sound=default` spielt einen kurzen, leisen Zweiklang, den das Overlay selbst per Web Audio erzeugt (keine Datei, kein externer Abruf). Mit einem Link spielt stattdessen die eigene Datei. OBS spielt Ton ohne Klick ab. Mit „Audio über OBS steuern“ in den Eigenschaften der Browserquelle landet er im Audio-Mixer. Normale Browser blockieren Ton ohne vorherigen Klick, deshalb gibt es auf der Einstellungsseite den Button „Sound testen“. Der Link muss direkt auf die Datei zeigen und per https erreichbar sein, wenn das Overlay über GitHub Pages läuft.
 - **Fehler** (kein Netz, HTTP 429, 5xx): Der letzte Stand bleibt sichtbar. Neue Versuche folgen mit wachsendem Abstand (60 s, 120 s, … höchstens 10 min), `Retry-After` wird beachtet. Im Stream erscheint keine Fehlermeldung, Hinweise stehen nur in der Konsole.
 - **Ungültige oder fehlende ID:** Das Overlay bleibt leer, die Konsole zeigt einen Hinweis.
 - **Schonende Abfrage:** Der Browser fragt per ETag nach. Hat sich nichts geändert, antwortet die API mit `304` ohne Inhalt.
@@ -91,6 +100,7 @@ Die Konsole siehst du in OBS über *Rechtsklick auf die Quelle → Interagieren*
 - Die Spendenliste (Opinions-Endpoint) wird **nicht** abgefragt. Spenderdaten kommen also nie ins Overlay.
 - Aus der Antwort werden nur Titel, Spendenstand, Trägername und Projektlink übernommen (`js/api.js`). Name und Bild der Ansprechperson, Adresse und Koordinaten werden verworfen.
 - Kein Tracking, keine Analytics, keine externen Schriften oder CDNs. Fira Sans liegt im Repo.
+- Einzige Ausnahme: Gibst du mit `sound` eine eigene Audiodatei an, lädt das Overlay sie von dort. Der Server, auf dem sie liegt, sieht dann wie bei jedem Abruf die IP-Adresse des Rechners, auf dem OBS läuft.
 
 ## Entwicklung
 
@@ -101,6 +111,8 @@ js/api.js             einzige Stelle mit der API-URL, gibt nur title/amount/carr
 js/params.js          ID-Parsing, URL-Parameter, Grenzwerte
 js/format.js          Betragsformatierung (de-DE, EUR)
 js/backoff.js         Wartezeit nach Fehlern
+js/alert.js           Alert-Badge und Sound bei steigendem Stand
+js/chime.js           Standardsound (Web Audio, ohne Datei)
 js/overlay.js         Abruf-Schleife, Anzeige, Animation, Demo-Modus
 js/settings.js        Logik der Einstellungsseite
 css/tokens.css        Werte aus dem betterplace Design System
@@ -122,7 +134,7 @@ node --test
 ### Für spätere Versionen vorgesehen (nicht enthalten)
 
 - Fortschrittsbalken und Spendenziel (Ziel = `donated_amount_in_cents + open_amount_in_cents`, `progress_percentage` ist zu grob). Dafür `pickProjectFields` in `js/api.js` um das Feld erweitern.
-- Alerts bei neuen Spenden mit GIF und Sound (Ansatzpunkt: `render()` in `js/overlay.js`, das jede Betragsänderung bereits erkennt)
+- GIF oder Bild im Alert (Ansatzpunkt: `js/alert.js`)
 - Letzte oder höchste Spende, Kommentare, Laufband (bräuchte den Opinions-Endpoint und eine Anonymisierung)
 - „Seit Stream-Start gesammelt“ (ersten Stand beim Laden merken, Differenz anzeigen)
 

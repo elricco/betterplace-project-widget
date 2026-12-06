@@ -16,6 +16,11 @@
   --card-amount: var(--bp-color-link);
   --card-label: var(--bp-color-text-light);
   --card-shadow: var(--bp-shadow-sm);
+
+  /* Alert: Markengrün mit dunkler Schrift (Kontrast 9:1) */
+  --alert-bg: var(--bp-color-brand);
+  --alert-text: var(--bp-color-text);
+  --alert-ring: rgb(158 203 10 / 0.55);
 }
 
 :root[data-theme="dark"] {
@@ -71,6 +76,7 @@ body {
   box-shadow: var(--card-shadow);
   color: var(--overlay-text);
   text-align: center;
+  transition: box-shadow 400ms ease;
 }
 
 :root[data-align="left"] .card  { text-align: left; }
@@ -134,10 +140,53 @@ body {
   transform-origin: center;
 }
 
+/* Label und Alert-Badge liegen übereinander im selben Platz */
+.amount-slot {
+  display: inline-grid;
+  margin-inline-start: 0.25em;
+  vertical-align: baseline;
+}
+
+.amount-label,
+.alert-badge {
+  grid-area: 1 / 1;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
 .amount-label {
   font-size: 0.8em;
   color: var(--overlay-label);
-  margin-inline-start: 0.25em;
+}
+
+.alert-badge {
+  justify-self: start;
+  align-self: center;
+  padding: 0.05em 0.45em 0.1em;
+  border-radius: 999px;
+  background: var(--alert-bg);
+  color: var(--alert-text);
+  font-size: 0.8em;
+  font-weight: var(--bp-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.3em);
+}
+
+:root[data-align="right"] .alert-badge { justify-self: end; }
+
+.is-alerting .amount-label {
+  opacity: 0;
+  transform: translateY(-0.3em);
+}
+
+.is-alerting .alert-badge {
+  opacity: 1;
+  transform: none;
+}
+
+.is-alerting .card {
+  box-shadow: var(--card-shadow), 0 0 0 0.12em var(--alert-ring);
 }
 
 /* Dezente Hervorhebung bei neuem Stand */
@@ -154,5 +203,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .is-updated .amount-value {
     animation: none;
+  }
+
+  .amount-label,
+  .alert-badge,
+  .card {
+    transition: none;
+  }
+
+  .amount-label,
+  .alert-badge {
+    transform: none;
   }
 }
