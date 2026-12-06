@@ -190,6 +190,14 @@ a:focus-visible {
   margin-top: var(--bp-spacing-2xs);
 }
 
+.command-option {
+  grid-column: span 2;
+}
+
+@media (max-width: 520px) {
+  .command-option { grid-column: auto; }
+}
+
 .color-row {
   display: flex;
   align-items: center;
@@ -216,6 +224,7 @@ a:focus-visible {
 
 .color-hint {
   font-weight: var(--bp-font-weight-regular);
+  white-space: nowrap;
   color: var(--bp-color-text-light);
 }
 

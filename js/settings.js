@@ -25,6 +25,7 @@ const opt = {
   colorEnabled: $('#opt-color-enabled'),
   color: $('#opt-color'),
   demo: $('#opt-demo'),
+  command: $('#opt-command'),
 };
 
 let projectId = null;
@@ -58,6 +59,7 @@ for (const key of ['theme', 'align', 'interval', 'color', 'demo']) {
   opt[key].addEventListener('change', update);
 }
 opt.fontSize.addEventListener('input', update);
+opt.command.addEventListener('input', update);
 
 copyButton.addEventListener('click', copyUrl);
 
@@ -135,6 +137,7 @@ function currentOptions() {
     align: opt.align.value,
     textColor: opt.colorEnabled.checked ? opt.color.value : null,
     fontSize: opt.fontSize.value || null,
+    command: opt.command.value,
   };
 }
 

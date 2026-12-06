@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseProjectId, parseInterval, parseFontSize, parseColor,
-  parseOverlayParams, buildOverlayQuery,
+  parseCommand, parseOverlayParams, buildOverlayQuery,
   INTERVAL_DEFAULT, INTERVAL_MIN, INTERVAL_MAX,
 } from '../js/params.js';
 
@@ -72,7 +72,7 @@ test('parseColor', () => {
 test('parseOverlayParams: Defaults und Grenzwerte', () => {
   assert.deepEqual(parseOverlayParams('?project=187908'), {
     projectId: 187908, interval: 30, demo: false,
-    textColor: null, fontSize: null, align: 'center', theme: 'light',
+    textColor: null, fontSize: null, align: 'center', theme: 'light', command: null,
   });
   const p = parseOverlayParams('project=https%3A%2F%2Fwww.betterplace.org%2Fde%2Fprojects%2F187908-x&interval=5&demo=true&align=right&theme=dark&textColor=ffcc00&fontSize=40');
   assert.equal(p.projectId, 187908);
@@ -96,4 +96,23 @@ test('buildOverlayQuery: lässt Defaults weg und ist umkehrbar', () => {
   assert.equal(back.projectId, 187908);
   assert.equal(back.interval, 60);
   assert.equal(back.textColor, '#ffffff');
+});
+
+test('parseCommand: Chat-Befehl', () => {
+  assert.equal(parseCommand(null), null);
+  assert.equal(parseCommand(''), null);
+  assert.equal(parseCommand('   '), null);
+  assert.equal(parseCommand('!spenden'), '!spenden');
+  assert.equal(parseCommand('  !spenden  '), '!spenden');
+  assert.equal(parseCommand('!spenden\n!link'), '!spenden !link');
+  assert.equal(parseCommand('!spen\u200Bden'), '!spenden');
+  assert.equal(parseCommand('<b>!x</b>'), '<b>!x</b>'); // bleibt Text, wird per textContent gesetzt
+  assert.equal(parseCommand('!' + 'a'.repeat(100)).length, 40);
+});
+
+test('Chat-Befehl in URL hin und zurück', () => {
+  const q = buildOverlayQuery({ projectId: 187908, command: '!spenden' });
+  assert.equal(q, 'project=187908&command=%21spenden');
+  assert.equal(parseOverlayParams(q).command, '!spenden');
+  assert.equal(buildOverlayQuery({ projectId: 187908, command: '  ' }), 'project=187908');
 });

@@ -1,6 +1,6 @@
 # Spendenstand-Overlay für betterplace.org-Projekte
 
-Ein kleines Overlay für Livestreams. Es zeigt **Titel, Träger und aktuellen Spendenstand eines betterplace.org-Projekts** und wird als **Browserquelle in OBS, Streamlabs oder StreamElements** eingebunden. Der Stand aktualisiert sich von selbst.
+Ein kleines Overlay für Livestreams. Es zeigt **Titel, Träger und aktuellen Spendenstand eines betterplace.org-Projekts**, auf Wunsch mit dem Chat-Befehl, über den der Spendenlink gepostet wird (z. B. `!spenden`) und wird als **Browserquelle in OBS, Streamlabs oder StreamElements** eingebunden. Der Stand aktualisiert sich von selbst.
 
 Dafür brauchst du nur die **Projekt-ID**. Login, eigene Spendenaktion oder Admin-Zugang zum Projekt sind nicht nötig.
 
@@ -73,6 +73,7 @@ Beispiel: `overlay.html?project=187908&theme=dark&align=left`
 | `theme`     | nein    | `light`, `dark` | `light` | Helle oder dunkle halbtransparente Karte |
 | `align`     | nein    | `left`, `center`, `right` | `center` | Ausrichtung von Karte und Text |
 | `textColor` | nein    | Hex ohne `#` (z. B. `ffcc00`), Farbname (`white`) oder `rgb(…)` | – | Eigene Textfarbe für Titel, Träger und Betrag |
+| `command`   | nein    | Text, max. 40 Zeichen, z. B. `!spenden` (in der URL: `%21spenden`) | – | Chat-Befehl für den Spendenlink. Erscheint über dem Titel als „Spendenlink im Chat: !spenden“. Ohne Angabe entfällt die Zeile. |
 | `fontSize`  | nein    | Pixel, 8 bis 200 | automatisch | Größe des Titels, der Betrag wird 1,6-mal so groß. Ohne Angabe skaliert die Schrift mit der Größe der Browserquelle. |
 
 ### Verhalten

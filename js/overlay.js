@@ -35,7 +35,7 @@ if (params.demo) {
 
 // ---------------------------------------------------------------------------
 
-function applyAppearance({ theme, align, textColor, fontSize }) {
+function applyAppearance({ theme, align, textColor, fontSize, command }) {
   root.dataset.theme = theme;
   root.dataset.align = align;
   if (textColor) {
@@ -45,6 +45,11 @@ function applyAppearance({ theme, align, textColor, fontSize }) {
     root.style.setProperty('--overlay-label', `color-mix(in srgb, ${textColor} 80%, transparent)`);
   }
   if (fontSize) root.style.setProperty('--overlay-font-size', `${fontSize}px`);
+  if (command) {
+    // Chat-Befehl über dem Titel, nur wenn angegeben
+    overlay.querySelector('.command-value').textContent = command;
+    overlay.querySelector('.command').hidden = false;
+  }
 }
 
 function render({ title, carrier, amountCents }) {

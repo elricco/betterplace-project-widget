@@ -8,6 +8,8 @@ export const INTERVAL_MAX = 3600;
 export const FONT_SIZE_MIN = 8;
 export const FONT_SIZE_MAX = 200;
 
+export const COMMAND_MAX_LENGTH = 40;
+
 export const ALIGNS = ['left', 'center', 'right'];
 export const THEMES = ['light', 'dark'];
 
@@ -74,6 +76,23 @@ export function parseColor(input) {
   return null;
 }
 
+/**
+ * Chat-Befehl, über den der Streamer den Spendenlink postet, z. B. "!spenden".
+ * Wird unverändert angezeigt (nur als Text, nie als HTML). Steuerzeichen und
+ * mehrfache Leerzeichen werden entfernt, Länge auf 40 Zeichen begrenzt.
+ * Leer → `null` (Zeile wird nicht angezeigt).
+ */
+export function parseCommand(input) {
+  if (input == null) return null;
+  const value = String(input)
+    .replace(/\s+/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .trim()
+    .slice(0, COMMAND_MAX_LENGTH)
+    .trim();
+  return value === '' ? null : value;
+}
+
 function parseEnum(input, allowed, fallback) {
   const value = input == null ? '' : String(input).trim().toLowerCase();
   return allowed.includes(value) ? value : fallback;
@@ -97,6 +116,7 @@ export function parseOverlayParams(search) {
     fontSize: parseFontSize(p.get('fontSize')),
     align: parseEnum(p.get('align'), ALIGNS, 'center'),
     theme: parseEnum(p.get('theme'), THEMES, 'light'),
+    command: parseCommand(p.get('command')),
   };
 }
 
@@ -117,5 +137,7 @@ export function buildOverlayQuery(options) {
   if (color) p.set('textColor', color.replace(/^#/, ''));
   const size = parseFontSize(options.fontSize);
   if (size) p.set('fontSize', String(size));
+  const command = parseCommand(options.command);
+  if (command) p.set('command', command);
   return p.toString();
 }

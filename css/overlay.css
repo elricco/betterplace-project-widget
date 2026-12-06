@@ -76,6 +76,21 @@ body {
 :root[data-align="left"] .card  { text-align: left; }
 :root[data-align="right"] .card { text-align: right; }
 
+.command {
+  margin: 0 0 0.1em;
+  font-size: 0.7em;
+  font-weight: var(--bp-font-weight-regular);
+  line-height: 1.25;
+  color: var(--overlay-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command[hidden] {
+  display: none;
+}
+
 .title {
   margin: 0;
   font-size: 1em;
